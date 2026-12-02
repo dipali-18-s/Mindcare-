@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ t('nav.dashboard') }}{% endblock %}
+{% block content %}
+<section class="dash-hero rounded-4 p-4 p-md-5 mb-4 text-white">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h1 class="h2 fw-bold mb-1">{{ t(greeting, name=g.user.display_name) }}</h1>
+      <p class="mb-0 opacity-75">{{ t('dash.subtitle') }}</p>
+    </div>
+    <a class="btn btn-light btn-lg" href="{{ url_for('assessment.choose') }}"><i class="bi bi-plus-circle me-1"></i>{{ t('dash.new_assessment') }}</a>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card mc-card stat p-3 d-flex flex-row align-items-center gap-3">
+    <div class="stat-icon"><i class="bi bi-clipboard2-check"></i></div>
+    <div><div class="stat-label">{{ t('dash.total') }}</div><div class="stat-value">{{ stats.total }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mc-card stat p-3 d-flex flex-row align-items-center gap-3">
+    <div class="stat-icon"><i class="bi bi-speedometer2"></i></div>
+    <div><div class="stat-label">{{ t('dash.average') }}</div><div class="stat-value">{{ stats.average if stats.average is not none else '–' }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mc-card stat p-3 d-flex flex-row align-items-center gap-3">
+    <div class="stat-icon"><i class="bi bi-heart-pulse"></i></div>
+    <div><div class="stat-label">{{ t('res.score_label') }}</div><div class="stat-value">{{ latest.wellness_score if latest else '–' }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card mc-card stat p-3 d-flex flex-row align-items-center gap-3">
+    <div class="stat-icon"><i class="bi bi-graph-up-arrow"></i></div>
+    <div><div class="stat-label">{{ t('dash.change') }}</div>
+      <div class="stat-value {% if stats.change is not none %}{{ 'text-success' if stats.change > 0 else ('text-danger' if stats.change < 0 else '') }}{% endif %}">
+        {% if stats.change is none %}–{% else %}{{ '+' if stats.change > 0 else '' }}{{ stats.change }}{% endif %}</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    {% if latest %}
+    <div class="card mc-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+          <div class="small text-muted">{{ t('dash.last_checkin') }} · {{ latest.created_at|localdt }}</div>
+          <h2 class="h5 mt-1 mb-2">{{ t('ctx.%s.name' % latest.context) }}</h2>
+          <span class="badge level-{{ latest.level }} fs-6">{{ t('res.level_%d' % latest.level) }}</span>
+          <p class="text-muted mt-3 mb-3">{{ t('res.level_desc_%d' % latest.level) }}</p>
+          <a class="btn btn-teal btn-sm" href="{{ url_for('assessment.detail', aid=latest.id) }}">{{ t('dash.view_result') }}</a>
+          <a class="btn btn-outline-teal btn-sm" href="{{ url_for('assessment.history') }}">{{ t('dash.view_all') }}</a>
+        </div>
+        <div class="score-ring level-ring-{{ latest.level }}"><span>{{ latest.wellness_score }}</span></div>
+      </div>
+    </div>
+    <div class="card mc-card p-4 mb-4">
+      <h2 class="h6">{{ t('dash.trend') }}</h2>
+      <div class="chart-box"><canvas data-chart="line" data-src="{{ url_for('dashboard.api_progress') }}"></canvas></div>
+    </div>
+    <div class="card mc-card p-4">
+      <h2 class="h6 mb-3">{{ t('dash.recent') }}</h2>
+      <div class="list-group list-group-flush">
+        {% for r in recent %}
+        <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0" href="{{ url_for('assessment.detail', aid=r.id) }}">
+          <span><span class="fw-semibold">{{ t('ctx.%s.name' % r.context) }}</span><br><span class="small text-muted">{{ r.created_at|localdt }}</span></span>
+          <span><span class="badge level-{{ r.level }}">{{ r.wellness_score }}</span></span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <div class="card mc-card p-4 p-md-5 text-center">
+      <i class="bi bi-clipboard2-heart display-4 text-teal"></i>
+      <h2 class="h4 mt-3">{{ t('dash.no_assessment') }}</h2>
+      <p class="text-muted">{{ t('dash.start_first') }}</p>
+      <div class="row g-3 text-start my-3">
+        {% for i in range(1, 4) %}
+        <div class="col-md-4"><div class="d-flex gap-2"><div class="step-num flex-shrink-0">{{ i }}</div>
+          <div><div class="fw-semibold">{{ t('home.step%d_t' % i) }}</div><div class="small text-muted">{{ t('home.step%d_d' % i) }}</div></div></div></div>
+        {% endfor %}
+      </div>
+      <div><a class="btn btn-teal btn-lg" href="{{ url_for('assessment.choose') }}">{{ t('dash.new_assessment') }}</a></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mc-card p-4 mb-4">
+      <h2 class="h6 mb-3">{{ t('dash.quick_actions') }}</h2>
+      <div class="d-grid gap-2">
+        <a class="quick-link" href="{{ url_for('assessment.choose') }}"><i class="bi bi-plus-circle"></i> {{ t('dash.new_assessment') }}</a>
+        <a class="quick-link" href="{{ url_for('dashboard.progress') }}"><i class="bi bi-graph-up"></i> {{ t('nav.progress') }}</a>
+        <a class="quick-link" href="{{ url_for('assessment.history') }}"><i class="bi bi-clock-history"></i> {{ t('nav.history') }}</a>
+        <a class="quick-link" href="{{ url_for('settings.settings') }}"><i class="bi bi-shield-lock"></i> {{ t('nav.settings') }}</a>
+      </div>
+    </div>
+    <div class="card mc-card p-4 mb-4 tip-card">
+      <h2 class="h6"><i class="bi bi-lightbulb text-warning"></i> {{ t('dash.tip_title') }}</h2>
+      <p class="mb-2">{{ t(tip) }}</p>
+      <button type="button" class="btn btn-sm btn-outline-secondary btn-speak" data-text="{{ t(tip) }}"><i class="bi bi-volume-up"></i> {{ t('asm.listen_q') }}</button>
+    </div>
+    <div class="card mc-card p-4 support-card">
+      <h2 class="h6"><i class="bi bi-telephone-heart text-danger"></i> {{ t('dash.support_title') }}</h2>
+      <p class="small text-muted">{{ t('dash.support_body') }}</p>
+      <a class="btn btn-outline-danger btn-sm" href="{{ url_for('main.helplines') }}">{{ t('nav.helplines') }}</a>
+    </div>
+  </div>
+</div>
+<p class="small text-muted mt-4"><i class="bi bi-lock"></i> {{ t('dash.reminder') }}</p>
+{% endblock %}

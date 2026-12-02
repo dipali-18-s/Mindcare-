@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ t('terms.title') }}{% endblock %}
+{% block content %}
+<div class="legal mx-auto">
+  <h1 class="h3 mb-4">{{ t('terms.title') }}</h1>
+  <ol>{% for i in points %}<li class="mb-2">{{ t('terms.p2_real' if (i == 2 and not model_synthetic) else 'terms.p%d' % i) }}</li>{% endfor %}</ol>
+</div>
+{% endblock %}

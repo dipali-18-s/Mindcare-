@@ -1,0 +1,27 @@
+MINDCARE - START HERE
+=====================
+
+STEP 1  Open XAMPP Control Panel and click START next to MySQL (it must turn green).
+STEP 2  Double-click  RUN_MINDCARE.bat
+        - first time it installs everything (5 to 10 minutes, internet needed)
+        - then it creates the database and opens the website
+STEP 3  Website:  http://127.0.0.1:5000
+
+Next time: Step 1 and Step 2 only. Keep the black window open while using the site.
+To stop: close the black window or press Ctrl+C.
+
+Admin login (created automatically):
+  Email    : admin@example.com
+  Password : Admin12345
+  (change both in the .env file if you like, before first run)
+
+Student account: click "Sign up" on the website.
+
+Check accuracy numbers:  open the "About & Model" page, or run in a terminal:  python -m ml.train
+Run tests:               double-click RUN_TESTS.bat
+
+Train on a real dataset: see README.md section 9.
+
+If something fails, copy the last lines of the black window and send them to me.
+
+Important before putting the site online: create NEW secret keys in .env (see README.md section 7).

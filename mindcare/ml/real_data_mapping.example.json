@@ -1,0 +1,17 @@
+{
+  "name": "Name of your dataset (shown on the About & Model page)",
+  "features": {
+    "mcq_sleep":  {"column": "sleep_quality",     "min": 1, "max": 5, "reverse": true},
+    "mcq_mood":   {"column": "low_mood_days",     "min": 0, "max": 3},
+    "mcq_stress": {"column": "stress_level",      "min": 1, "max": 5},
+    "mcq_focus":  {"column": "concentration_difficulty", "min": 1, "max": 5},
+    "mcq_social": {"column": "social_isolation",  "min": 1, "max": 5}
+  },
+  "label": {
+    "rule": "Higher of the PHQ-9 and GAD-7 severity bands (0-4 low, 5-14 moderate, 15+ high)",
+    "columns": [
+      {"column": "phq9_total", "bands": [[0, 4, 0], [5, 14, 1], [15, 27, 2]]},
+      {"column": "gad7_total", "bands": [[0, 4, 0], [5, 14, 1], [15, 21, 2]]}
+    ]
+  }
+}

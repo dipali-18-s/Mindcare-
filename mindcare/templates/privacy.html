@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t('priv.title') }}{% endblock %}
+{% block content %}
+<div class="legal mx-auto">
+  <h1 class="h3 mb-4">{{ t('priv.title') }}</h1>
+  {% for i in sections %}
+  <h2 class="h5 mt-4">{{ t('priv.s%d_t' % i) }}</h2>
+  <p>{{ t('priv.s%d_b' % i) }}</p>
+  {% endfor %}
+</div>
+{% endblock %}

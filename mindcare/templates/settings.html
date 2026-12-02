@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('set.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">{{ t('set.title') }}</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card mc-card p-4 mb-4">
+      <h2 class="h5">{{ t('set.profile') }}</h2>
+      <form method="post" action="{{ url_for('settings.profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label" for="display_name">{{ t('auth.display_name') }}</label>
+          <input class="form-control" id="display_name" name="display_name" maxlength="80" value="{{ g.user.display_name }}" required></div>
+        <div class="mb-3"><label class="form-label" for="language">{{ t('auth.language') }}</label>
+          <select class="form-select" id="language" name="language">
+            {% for code, info in LANGUAGES.items() %}<option value="{{ code }}" {% if code == current_lang() %}selected{% endif %}>{{ info.name }}</option>{% endfor %}
+          </select></div>
+        <button class="btn btn-teal" type="submit">{{ t('set.save') }}</button>
+      </form>
+    </div>
+    <div class="card mc-card p-4">
+      <h2 class="h5">{{ t('set.password_title') }}</h2>
+      <form method="post" action="{{ url_for('settings.change_password') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label" for="current_password">{{ t('set.current_password') }}</label>
+          <input class="form-control" id="current_password" name="current_password" type="password" autocomplete="current-password" required></div>
+        <div class="mb-1"><label class="form-label" for="new_password">{{ t('set.new_password') }}</label>
+          <input class="form-control" id="new_password" name="new_password" type="password" autocomplete="new-password" required></div>
+        <div class="form-text mb-3">{{ t('auth.password_hint') }}</div>
+        <button class="btn btn-teal" type="submit">{{ t('set.change_password') }}</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mc-card p-4 mb-4">
+      <h2 class="h5">{{ t('set.data_title') }}</h2>
+      <p class="text-muted small">{{ t('set.export_desc') }}</p>
+      <a class="btn btn-outline-teal mb-3" href="{{ url_for('settings.export_data') }}"><i class="bi bi-download"></i> {{ t('set.export_btn') }}</a>
+      <hr>
+      <p class="text-muted small">{{ t('set.delete_assessments_desc') }}</p>
+      <form method="post" action="{{ url_for('settings.delete_assessments') }}" data-confirm="{{ t('common.confirm_delete') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-danger" type="submit">{{ t('set.delete_assessments_btn') }}</button>
+      </form>
+    </div>
+    <div class="card mc-card p-4 border-danger-subtle">
+      <h2 class="h5 text-danger">{{ t('set.delete_account_title') }}</h2>
+      <p class="text-muted small">{{ t('set.delete_account_desc') }}</p>
+      <form method="post" action="{{ url_for('settings.delete_account') }}" data-confirm="{{ t('common.confirm_delete') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label" for="del_password">{{ t('set.confirm_password') }}</label>
+          <input class="form-control" id="del_password" name="password" type="password" autocomplete="current-password" required></div>
+        <button class="btn btn-danger" type="submit">{{ t('set.delete_account_btn') }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

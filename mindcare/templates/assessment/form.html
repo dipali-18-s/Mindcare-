@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t('ctx.%s.name' % context) }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('asm.form_title', context=t('ctx.%s.name' % context)) }}</h1>
+<p class="text-muted">{{ t('asm.timeframe') }}</p>
+<p class="small text-muted"><i class="bi bi-info-circle"></i> {{ t('ctx.%s.desc' % context) }}</p>
+
+<div class="sticky-progress">
+  <div class="progress" role="progressbar" aria-label="progress"><div class="progress-bar bg-teal" id="formBar" style="width: 0%"></div></div>
+  <div class="small text-muted mt-1" id="formCount" data-template="{{ t('asm.progress', done='{done}') }}">{{ t('asm.progress', done=0) }}</div>
+</div>
+
+<form method="post" id="assessmentForm" data-progress novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <h2 class="h5 mt-4">{{ t('asm.part_a') }}</h2>
+  {% for q in questions.mcq %}
+  <fieldset class="card mc-card p-3 mb-3">
+    <legend class="h6 d-flex justify-content-between gap-2">
+      <span>{{ loop.index }}. {{ t(q.text_key) }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary btn-speak" data-text="{{ t(q.text_key) }}" title="{{ t('asm.listen_q') }}" aria-label="{{ t('asm.listen_q') }}"><i class="bi bi-volume-up"></i></button>
+    </legend>
+    {% for key in q.option_keys %}
+    <div class="form-check">
+      <input class="form-check-input" type="radio" name="mcq_{{ q.id }}" id="mcq_{{ q.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}" {% if form.get('mcq_' ~ q.id) == loop.index0|string %}checked{% endif %}>
+      <label class="form-check-label" for="mcq_{{ q.id }}_{{ loop.index0 }}">{{ t(key) }}</label>
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endfor %}
+
+  <h2 class="h5 mt-4">{{ t('asm.part_b') }}</h2>
+  <p class="small text-muted"><i class="bi bi-mic"></i> {{ t('asm.voice_note') }}</p>
+  {% for w in questions.written %}
+  <div class="card mc-card p-3 mb-3">
+    <label class="form-label fw-semibold d-flex justify-content-between gap-2" for="written_{{ w.n }}">
+      <span>{{ w.n }}. {{ t(w.text_key) }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary btn-speak" data-text="{{ t(w.text_key) }}" title="{{ t('asm.listen_q') }}" aria-label="{{ t('asm.listen_q') }}"><i class="bi bi-volume-up"></i></button>
+    </label>
+    <textarea class="form-control" id="written_{{ w.n }}" name="written_{{ w.n }}" rows="3" maxlength="1000" placeholder="{{ t('asm.placeholder') }}">{{ form.get('written_%d' % w.n, '') }}</textarea>
+    <div class="mt-2"><button type="button" class="btn btn-sm btn-outline-teal btn-mic" data-target="written_{{ w.n }}"><i class="bi bi-mic"></i> {{ t('asm.mic') }}</button></div>
+  </div>
+  {% endfor %}
+
+  <p class="small text-muted"><i class="bi bi-lock"></i> {{ t('asm.privacy_hint') }}</p>
+  <button class="btn btn-teal btn-lg" type="submit">{{ t('asm.submit') }}</button>
+</form>
+{% endblock %}

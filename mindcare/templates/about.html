@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ t('about.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('about.title') }}</h1>
+<p>{{ t('about.intro') }}</p>
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle-fill"></i> <strong>{{ t('about.warning' if model_synthetic else 'about.warning_real') }}</strong></div>
+{% if not model_synthetic %}
+<p class="small text-muted">{{ t('about.dataset_info', name=metrics.dataset_name, n=metrics.n_samples, rule=metrics.label_rule) }}</p>
+{% if metrics.feature_mode == 'survey' %}<p class="small text-muted">{{ t('about.survey_only') }}</p>{% endif %}
+{% endif %}
+
+<div class="card mc-card p-4 mb-4">
+  <h2 class="h5">{{ t('about.pipeline_title') }}</h2>
+  <p class="mb-0">{{ t('about.pipeline') }}</p>
+</div>
+
+<div class="card mc-card p-4 mb-4">
+  <h2 class="h5">{{ t('about.comparison') }} <span class="badge text-bg-warning ms-1">{{ model_badge }}</span></h2>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead><tr><th></th><th>{{ t('m.accuracy') }}</th><th>{{ t('m.f1') }}</th><th>{{ t('m.precision') }}</th><th>{{ t('m.recall') }}</th><th>{{ t('m.auc') }}</th><th>{{ t('m.cv') }}</th></tr></thead>
+      <tbody>
+      {% for name, m in metrics.models.items() %}
+      <tr {% if name == metrics.selected_model %}class="table-success"{% endif %}>
+        <th>{{ name }}</th>
+        <td>{{ '%.3f' % m.accuracy }}</td><td>{{ '%.3f' % m.f1_macro }}</td><td>{{ '%.3f' % m.precision_macro }}</td>
+        <td>{{ '%.3f' % m.recall_macro }}</td><td>{{ '%.3f' % m.roc_auc_ovr_macro }}</td>
+        <td>{{ '%.3f' % m.cv_f1_macro_mean }} ± {{ '%.3f' % m.cv_f1_macro_std }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="chart-box"><canvas data-chart="compare" data-json='{{ chart|tojson }}'></canvas></div>
+  <p class="small mt-2 mb-1"><strong>{{ t('about.selected', model=metrics.selected_model) }}</strong> ({{ metrics.selection_rule }})</p>
+  {% if not metrics.xgboost_available %}<p class="small text-danger mb-1">{{ t('about.xgb_missing') }}</p>{% endif %}
+  <p class="small text-muted mb-0">{{ t('about.trained', n=metrics.n_samples, date=metrics.trained_at, test=metrics.n_test) }}</p>
+  <p class="small text-muted mb-0">{{ metrics.data_notice }}</p>
+  {% for w in metrics.warnings or [] %}<p class="small text-danger mb-0">{{ w }}</p>{% endfor %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card mc-card p-4 h-100">
+      <h2 class="h6">{{ t('about.confusion') }}</h2>
+      {% for name, m in metrics.models.items() %}
+      <div class="small fw-semibold mt-2">{{ name }}</div>
+      <table class="table table-bordered table-sm text-center w-auto mb-2">
+        {% for row in m.confusion_matrix %}<tr>{% for v in row %}<td class="px-3">{{ v }}</td>{% endfor %}</tr>{% endfor %}
+      </table>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card mc-card p-4 h-100">
+      <h2 class="h6">{{ t('about.importance') }}</h2>
+      {% for name, value in importance.items() %}
+      <div class="mb-1">
+        <div class="d-flex justify-content-between small"><span>{{ t('feat.' ~ name) }}</span><span>{{ '%.3f' % value }}</span></div>
+        <div class="progress" style="height: 6px"><div class="progress-bar bg-teal" style="width: {{ (value * 100 * 3)|round|int }}%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card mc-card p-4">
+  <h2 class="h5">{{ t('about.limits_title') }}</h2>
+  <ul class="mb-0"><li>{{ t('about.limit1' if model_synthetic else 'about.limit1_real') }}</li><li>{{ t('about.limit2') }}</li><li>{{ t('about.limit3') }}</li></ul>
+</div>
+{% endblock %}

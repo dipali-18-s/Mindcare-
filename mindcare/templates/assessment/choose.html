@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ t('asm.choose_title') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('asm.choose_title') }}</h1>
+<p class="text-muted mb-4">{{ t('asm.choose_sub') }}</p>
+<div class="row g-3">
+  {% set icons = {'general': 'bi-emoji-smile', 'academic': 'bi-book', 'exam': 'bi-pencil-square', 'family_social': 'bi-people', 'career': 'bi-briefcase'} %}
+  {% for c in contexts %}
+  <div class="col-sm-6 col-lg-4">
+    <div class="card mc-card h-100 p-3">
+      <i class="bi {{ icons[c] }} fs-2 text-teal"></i>
+      <h2 class="h5 mt-2">{{ t('ctx.%s.name' % c) }}</h2>
+      <p class="text-muted small flex-grow-1">{{ t('ctx.%s.desc' % c) }}</p>
+      <a class="btn btn-teal" href="{{ url_for('assessment.new', context=c) }}">{{ t('asm.start') }}</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

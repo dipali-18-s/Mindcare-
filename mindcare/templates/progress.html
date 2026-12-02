@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t('prog.title') }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">{{ t('prog.title') }}</h1>
+  <form method="get" class="d-flex align-items-center gap-2">
+    <label class="small text-muted" for="context">{{ t('prog.filter') }}</label>
+    <select class="form-select form-select-sm w-auto" id="context" name="context" data-autosubmit>
+      <option value="">{{ t('prog.all') }}</option>
+      {% for c in contexts %}<option value="{{ c }}" {% if c == context %}selected{% endif %}>{{ t('ctx.%s.name' % c) }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('prog.count') }}</div><div class="stat-value">{{ count }}</div></div></div>
+  <div class="col-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('prog.latest') }}</div><div class="stat-value">{{ latest if latest is not none else '–' }}</div></div></div>
+  <div class="col-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('prog.best') }}</div><div class="stat-value">{{ best if best is not none else '–' }}</div></div></div>
+</div>
+{% if count >= 2 %}
+<div class="row g-4">
+  <div class="col-lg-7"><div class="card mc-card p-3"><h2 class="h6">{{ t('prog.score_chart') }}</h2>
+    <div class="chart-box"><canvas data-chart="line" data-src="{{ url_for('dashboard.api_progress', context=context) }}"></canvas></div></div></div>
+  <div class="col-lg-5"><div class="card mc-card p-3"><h2 class="h6">{{ t('prog.concern_chart') }}</h2>
+    <div class="chart-box"><canvas data-chart="concerns" data-src="{{ url_for('dashboard.api_progress', context=context) }}"></canvas></div></div></div>
+</div>
+{% else %}
+<div class="card mc-card p-4 text-center"><p class="mb-3">{{ t('prog.need_more') }}</p>
+  <div><a class="btn btn-teal" href="{{ url_for('assessment.choose') }}">{{ t('dash.new_assessment') }}</a></div></div>
+{% endif %}
+{% endblock %}

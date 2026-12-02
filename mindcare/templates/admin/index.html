@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('adm.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('adm.title') }}</h1>
+<p class="text-muted">{{ t('adm.note') }}</p>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('adm.users') }}</div><div class="stat-value">{{ users }}</div></div></div>
+  <div class="col-md-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('adm.assessments') }}</div><div class="stat-value">{{ total }}</div></div></div>
+  <div class="col-md-4"><div class="card mc-card stat p-3"><div class="stat-label">{{ t('adm.avg') }}</div><div class="stat-value">{{ avg_score if avg_score is not none else '–' }}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-md-4"><div class="card mc-card p-3"><h2 class="h6">{{ t('adm.by_level') }}</h2>
+    <table class="table table-sm mb-0">{% for r in by_level %}<tr><td>{{ t('res.level_%d' % r.k) }}</td><td class="text-end">{{ r.n }}</td></tr>{% endfor %}</table></div></div>
+  <div class="col-md-4"><div class="card mc-card p-3"><h2 class="h6">{{ t('adm.by_context') }}</h2>
+    <table class="table table-sm mb-0">{% for r in by_context %}<tr><td>{{ t('ctx.%s.name' % r.k) }}</td><td class="text-end">{{ r.n }}</td></tr>{% endfor %}</table></div></div>
+  <div class="col-md-4"><div class="card mc-card p-3"><h2 class="h6">{{ t('adm.by_lang') }}</h2>
+    <table class="table table-sm mb-0">{% for r in by_lang %}<tr><td>{{ LANGUAGES[r.k].name if r.k in LANGUAGES else r.k }}</td><td class="text-end">{{ r.n }}</td></tr>{% endfor %}</table></div></div>
+</div>
+<p class="small text-muted mt-4">{{ t('adm.model') }}: {{ model.model_name }} v{{ model.model_version }} · {{ model_badge }}</p>
+{% endblock %}

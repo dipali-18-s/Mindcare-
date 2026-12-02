@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ t('app.tagline') }}{% endblock %}
+{% block content %}
+<section class="hero rounded-4 p-4 p-md-5 mb-5 text-white">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <span class="badge text-bg-light mb-3">{{ model_badge }}</span>
+      <h1 class="display-5 fw-bold">{{ t('home.hero_title') }}</h1>
+      <p class="lead mt-3">{{ t('home.hero_sub') }}</p>
+      <div class="d-flex flex-wrap gap-2 mt-4">
+        {% if g.user %}
+        <a class="btn btn-light btn-lg" href="{{ url_for('assessment.choose') }}">{{ t('home.cta_start') }}</a>
+        <a class="btn btn-outline-light btn-lg" href="{{ url_for('dashboard.dashboard') }}">{{ t('home.cta_dashboard') }}</a>
+        {% else %}
+        <a class="btn btn-light btn-lg" href="{{ url_for('auth.register') }}">{{ t('home.cta_start') }}</a>
+        <a class="btn btn-outline-light btn-lg" href="{{ url_for('main.about') }}">{{ t('home.cta_learn') }}</a>
+        {% endif %}
+      </div>
+      <p class="small mt-4 mb-0 opacity-75"><i class="bi bi-shield-check"></i> {{ t('home.safety_note') }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="mb-5">
+  <h2 class="h3 fw-bold mb-4 text-center">{{ t('home.how_title') }}</h2>
+  <div class="row g-4">
+    {% for i in range(1, 4) %}
+    <div class="col-md-4">
+      <div class="card h-100 mc-card text-center p-3">
+        <div class="step-num mx-auto mb-3">{{ i }}</div>
+        <h3 class="h5">{{ t('home.step%d_t' % i) }}</h3>
+        <p class="text-muted mb-0">{{ t('home.step%d_d' % i) }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-5">
+  <h2 class="h3 fw-bold mb-4 text-center">{{ t('home.feat_title') }}</h2>
+  <div class="row g-4">
+    {% set icons = ['bi-lightbulb', 'bi-translate', 'bi-lock', 'bi-graph-up'] %}
+    {% for i in range(1, 5) %}
+    <div class="col-sm-6 col-lg-3">
+      <div class="card h-100 mc-card p-3">
+        <i class="bi {{ icons[i-1] }} fs-2 text-teal"></i>
+        <h3 class="h6 mt-2">{{ t('home.feat%d_t' % i) }}</h3>
+        <p class="small text-muted mb-0">{{ t('home.feat%d_d' % i) }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-3">
+  <h2 class="h3 fw-bold mb-3 text-center">{{ t('faq.title') }}</h2>
+  <div class="accordion mx-auto faq" id="faq">
+    {% for i in range(1, 4) %}
+    <div class="accordion-item">
+      <h3 class="accordion-header">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ i }}">{{ t('faq.q%d' % i) }}</button>
+      </h3>
+      <div id="faq{{ i }}" class="accordion-collapse collapse" data-bs-parent="#faq">
+        <div class="accordion-body">{{ t('faq.a3_real' if (i == 3 and not model_synthetic) else 'faq.a%d' % i) }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

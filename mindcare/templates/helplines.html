@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('help.title') }}{% endblock %}
+{% block content %}
+<h1 class="h3">{{ t('help.title') }}</h1>
+<p class="text-muted">{{ t('help.intro') }}</p>
+<div class="row g-3">
+  <div class="col-md-6"><div class="card mc-card p-3 border-danger-subtle h-100"><div class="small text-muted">{{ t('help.emergency') }}</div>
+    <a class="display-6 fw-bold text-danger text-decoration-none" href="tel:112">112</a></div></div>
+  <div class="col-md-6"><div class="card mc-card p-3 h-100"><div class="small text-muted">{{ t('help.tele') }}</div>
+    <a class="display-6 fw-bold text-teal text-decoration-none" href="tel:14416">14416</a></div></div>
+  <div class="col-md-6"><div class="card mc-card p-3 h-100"><div class="small text-muted">{{ t('help.kiran') }}</div>
+    <a class="display-6 fw-bold text-teal text-decoration-none" href="tel:18005990019">1800-599-0019</a></div></div>
+  <div class="col-md-6"><div class="card mc-card p-3 h-100"><div class="fw-semibold"><i class="bi bi-people"></i> {{ t('help.campus') }}</div></div></div>
+</div>
+<p class="small text-muted mt-3">{{ t('help.verify') }}</p>
+{% endblock %}

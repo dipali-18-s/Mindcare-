@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ t('res.title') }}{% endblock %}
+{% block content %}
+{% set r = a.row %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">{{ t('res.title') }}</h1>
+    <div class="small text-muted">{{ t('ctx.%s.name' % r.context) }} · {{ t('res.taken', date=r.created_at|localdt) }}</div>
+  </div>
+  <button type="button" class="btn btn-outline-teal btn-speak" data-text="{{ a.speech }}"><i class="bi bi-volume-up"></i> {{ t('res.listen') }}</button>
+</div>
+
+{% if a.crisis %}
+<div class="alert alert-danger border-2" role="alert">
+  <h2 class="h5"><i class="bi bi-heart-fill"></i> {{ t('res.crisis_title') }}</h2>
+  <p class="mb-2">{{ t('res.crisis_body') }}</p>
+  <a class="btn btn-danger" href="{{ url_for('main.helplines') }}">{{ t('res.crisis_cta') }}</a>
+</div>
+{% endif %}
+
+<div class="alert alert-secondary small"><i class="bi bi-shield-exclamation"></i> {{ t('common.disclaimer') }}</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card mc-card p-4 text-center h-100">
+      <div class="score-ring level-ring-{{ a.level }} mx-auto"><span>{{ r.wellness_score }}</span></div>
+      <div class="text-muted small mt-2">{{ t('res.score_label') }} / 100</div>
+      <h2 class="h4 mt-2"><span class="badge level-{{ a.level }}">{{ t('res.level_%d' % a.level) }}</span></h2>
+      <p class="mb-2">{{ t('res.level_desc_%d' % a.level) }}</p>
+      {% if a.explanation.safety_override %}<p class="small text-danger">{{ t('res.override') }}</p>{% endif %}
+      {% if a.explanation.low_text %}<p class="small text-warning-emphasis">{{ t('res.low_text') }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card mc-card p-4 h-100">
+      <h2 class="h6">{{ t('res.prob_title') }}</h2>
+      {% for i in range(3) %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small"><span>{{ t('res.level_%d' % i) }}</span><span>{{ a.probabilities[i] }}%</span></div>
+        <div class="progress" style="height: 10px"><div class="progress-bar bar-level-{{ i }}" style="width: {{ a.probabilities[i] }}%"></div></div>
+      </div>
+      {% endfor %}
+      <hr>
+      <h2 class="h6">{{ t('res.nlp_title') }}</h2>
+      {% if a.concerns %}
+        {% for cat, pct in a.concerns %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small"><span>{{ t('cat.' ~ cat) }}</span><span>{{ pct }}%</span></div>
+          <div class="progress" style="height: 8px"><div class="progress-bar bg-teal" style="width: {{ pct }}%"></div></div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted small mb-0">{{ t('res.nlp_none') }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if a.evidence %}
+<div class="card mc-card p-4 mt-4">
+  <h2 class="h6">{{ t('res.evidence_title') }}</h2>
+  {% for cat, phrases in a.evidence.items() %}
+  <div class="mb-1"><span class="fw-semibold small">{{ t('cat.' ~ cat) }}:</span>
+    {% for p in phrases %}<span class="badge text-bg-light border me-1">{{ p }}</span>{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card mc-card p-4 mt-4">
+  <h2 class="h5">{{ t('res.explain_title') }}</h2>
+  <p class="small text-muted">{{ t('res.explain_sub') }}</p>
+  <div class="chart-box tall"><canvas data-chart="contrib" data-json='{{ a.chart|tojson }}'></canvas></div>
+  <ul class="small mt-3 mb-1 list-unstyled">
+    {% for it in a.explanation['items'] %}
+    <li>
+      <i class="bi {{ 'bi-arrow-up-circle-fill text-danger' if it.contribution > 0 else 'bi-arrow-down-circle-fill text-success' }}"></i>
+      {{ t('feat.' ~ it.feature) }}
+      <span class="text-muted">({{ '%+.3f' % it.contribution }})</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="small text-muted mb-0">{{ t('res.explain_method', method=a.explanation.method) }}</p>
+</div>
+
+<div class="card mc-card p-4 mt-4">
+  <h2 class="h5">{{ t('res.rec_title') }}</h2>
+  <ul class="rec-list">
+    {% for rec in a.recs %}
+    <li class="rec-{{ rec.kind }}">{{ t(rec.key) }}</li>
+    {% endfor %}
+  </ul>
+</div>
+
+<p class="small text-muted mt-3"><i class="bi bi-cpu"></i> {% if r.model_version.endswith('-real') %}{{ t('res.model_line_real', model=r.model_name, version=r.model_version) }}{% else %}{{ t('res.model_line', model=r.model_name, version=r.model_version) }}{% endif %}</p>
+<p class="small text-muted"><i class="bi bi-lock"></i> {{ t('res.private_note') }}</p>
+
+<div class="d-flex flex-wrap gap-2 mt-3">
+  <a class="btn btn-teal" href="{{ url_for('assessment.choose') }}">{{ t('res.new') }}</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('assessment.history') }}">{{ t('res.back_history') }}</a>
+  <button type="button" class="btn btn-outline-secondary" data-print aria-label="Print"><i class="bi bi-printer"></i></button>
+  <form method="post" action="{{ url_for('assessment.delete', aid=r.id) }}" data-confirm="{{ t('common.confirm_delete') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline-danger" type="submit"><i class="bi bi-trash"></i> {{ t('res.delete') }}</button>
+  </form>
+</div>
+{% endblock %}
